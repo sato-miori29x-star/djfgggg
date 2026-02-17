@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SURVEILLANCE SYSTEM</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: Courier, monospace;
+  overflow: hidden;
+}
+
+#terminal {
+  white-space: pre;
+  font-size: 11px;
+  line-height: 1.15;
+  padding: 15px;
+}
+
+.flag {
+  color: red;
+  animation: blink 0.5s linear 2;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="terminal"></div>
+
+<script>
+const logs = [];
+
+function generateUser(id) {
+  return `
+USER_ID: STU_${id}
+DEVICE: SMARTPHONE
+PLATFORM: SNS_CHAT
+STATUS: SCANNING...
+
+CHAT_LOG:
+A: 今日テストやばい
+B: それな笑
+A: まじで先生うざい
+B: わかる
+
+END_LOG
+-----------------------------------------------
+`;
+}
+
+for (let i = 20000; i < 20150; i++) {
+  logs.push(generateUser(i));
+}
+
+logs.splice(20, 0, "FLAG");
+logs.splice(75, 0, "FLAG");
+logs.splice(120, 0, "FLAG");
+
+const header = `
+SYSTEM BOOTING...
+GLOBAL SCHOOL SURVEILLANCE NETWORK v5.2
+STATUS: ONLINE
+------------------------------------------------------------
+CONNECTING TO CENTRAL DATABASE...
+TOTAL REGISTERED DEVICES: 8,472
+ACTIVE MICROPHONES: 8,472
+ACTIVE CAMERAS: 8,472
+SOCIAL MEDIA ACCESS: GRANTED
+KEYWORD DETECTION: ENABLED
+EMOTION ANALYSIS: ENABLED
+BEHAVIOR PREDICTION: ENABLED
+CONSENT: ASSUMED
+------------------------------------------------------------
+REAL-TIME MONITORING STARTED
+------------------------------------------------------------
+`;
+
+const footer = `
+------------------------------------------------------------
+DATA ANALYSIS COMPLETE
+FLAGGED USERS: 3
+RISK DISTRIBUTION UPDATED
+------------------------------------------------------------
+
+YOU ARE BEING MONITORED
+EVERY WORD IS RECORDED
+EVERY MESSAGE IS ANALYZED
+DISCONNECT: NOT PERMITTED
+`;
+
+const terminal = document.getElementById("terminal");
+
+function playBeep() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = ctx.createOscillator();
+  oscillator.type = "square";
+  oscillator.frequency.setValueAtTime(900, ctx.currentTime);
+  oscillator.connect(ctx.destination);
+  oscillator.start();
+  oscillator.stop(ctx.currentTime + 0.08);
+}
+
+let content = header + logs.join("") + footer;
+let i = 0;
+
+function type() {
+  if (i < content.length) {
+
+    if (content.substring(i, i+4) === "FLAG") {
+      terminal.innerHTML += '<span class="flag">>>> FLAG DETECTED: INAPPROPRIATE CONTENT</span>\n';
+      playBeep();
+      setTimeout(playBeep, 120);
+      i += 4;
+    } else {
+      terminal.innerHTML += content[i];
+      i++;
+    }
+
+    window.scrollTo(0, document.body.scrollHeight);
+    setTimeout(type, 5);
+  }
+}
+
+type();
+</script>
+
+</body>
+</html>
